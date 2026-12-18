@@ -121,7 +121,7 @@ Because databases impose distinct query-syntax and field constraints, the string
 5. Citation Graph Expansion (Connected Papers / Snowballing) & \textbf{+2} & \cite{araujo_24, hartikainen_2024} \\
 \textbf{6. Final Mixed Primary--Secondary Synthesis Corpus} & \textbf{10} & 5 primary, 5 secondary \\
 \midrule
-\multicolumn{3}{@{}l@{}}{\scriptsize \textit{Full-Text Paired Agreement ($N=46$):} Both Include $= 8$, Both Exclude $= 34$, Disagreements $= 4$ ($2+2$); $P_o = 42/46 = 91.3\%$, $P_e = 0.660$, \textbf{Cohen's $\kappa = 0.74$} (substantial~\cite{landis_1977}).} \\
+\multicolumn{3}{@{}p{\textwidth}@{}}{\scriptsize \textit{Full-Text Paired Agreement ($N=46$):} Both Include $= 8$, Both Exclude $= 34$, Disagreements $= 4$ ($2+2$); $P_o = 42/46 = 91.3\%$, $P_e = 0.660$, \textbf{Cohen's $\kappa = 0.74$} (substantial~\cite{landis_1977}).} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -139,20 +139,20 @@ Table~\ref{tab:rq_mapping} provides the aligned corpus mapping across study type
 \label{tab:rq_mapping}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{@{}L{2.3cm} c L{1.2cm} L{2.4cm} Y c c c c c@{}}
+\begin{tabularx}{\textwidth}{@{}L{2.7cm} c L{1.0cm} L{2.2cm} Y c c c c c@{}}
 \toprule
 \textbf{Study} & \textbf{Yr} & \textbf{Type} & \textbf{Venue} & \textbf{Telemetry / Scope} & \textbf{QA} & \textbf{RQ1} & \textbf{RQ2} & \textbf{RQ3} & \textbf{RQ4} \\
 \midrule
-Kosińska et al.~\cite{kosinska_2023} & 2023 & Sec. & IEEE Access & M, L, T (Full-stack SLR) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
-Usman et al.~\cite{usman_2022} & 2022 & Sec. & IEEE Access & M, L, T (Edge/Container) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
-Faseeha et al.~\cite{faseeha_2025} & 2025 & Sec. & IEEE Access & M, L, T, E (Mesh/eBPF) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
-Gomes et al.~\cite{gomes_2025} & 2025 & Sec. & Computing (Spr.) & M, L, T (Autoscaling SMS) & 4.0 & \checkmark & & \checkmark & \checkmark \\
-Deng et al.~\cite{deng_2024} & 2024 & Sec. & Proc.\ of IEEE & M, T, E (Lifecycle/DevEx) & 3.5 & & \checkmark & & \checkmark \\
-Han et al.~\cite{han_2024} & 2024 & Prim. & IEEE TSC & M, L, T (RCA \& GAT) & 4.0 & \checkmark & \checkmark & & \checkmark \\
-Araujo et al.~\cite{araujo_24} & 2024 & Prim. & Book Ch.\ Prepr. & M, L, T (ODLC Lifecycle) & 3.5 & \checkmark & \checkmark & & \checkmark \\
-Hartikainen~\cite{hartikainen_2024} & 2024 & Prim. & M.Sc.\ Thesis & M, L, T, E (K8s LGTM/OTel) & 3.5 & \checkmark & & \checkmark & \checkmark \\
-Bruno et al.~\cite{zanatta_23} & 2023 & Prim. & JISA (SBC) & M, L (B5G CNOT Overhead) & 3.0 & & & \checkmark & \checkmark \\
-Wei et al.~\cite{wei_2025} & 2025 & Prim. & IEEE/ACM ICSA & M, T (Quality-to-Tool Map) & 3.0 & & & \checkmark & \checkmark \\
+\cite{kosinska_2023} & 2023 & Sec. & IEEE Access & M, L, T (Full-stack SLR) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
+\cite{usman_2022} & 2022 & Sec. & IEEE Access & M, L, T (Edge/Container) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
+\cite{faseeha_2025} & 2025 & Sec. & IEEE Access & M, L, T, E (Mesh/eBPF) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
+\cite{gomes_2025} & 2025 & Sec. & Computing (Spr.) & M, L, T (Autoscaling SMS) & 4.0 & \checkmark & & \checkmark & \checkmark \\
+\cite{deng_2024} & 2024 & Sec. & Proc.\ of IEEE & M, T, E (Lifecycle/DevEx) & 3.5 & & \checkmark & & \checkmark \\
+\cite{han_2024} & 2024 & Prim. & IEEE TSC & M, L, T (RCA \& GAT) & 4.0 & \checkmark & \checkmark & & \checkmark \\
+\cite{araujo_24} & 2024 & Prim. & Book Ch.\ Prepr. & M, L, T (ODLC Lifecycle) & 3.5 & \checkmark & \checkmark & & \checkmark \\
+\cite{hartikainen_2024} & 2024 & Prim. & M.Sc.\ Thesis & M, L, T, E (K8s LGTM/OTel) & 3.5 & \checkmark & & \checkmark & \checkmark \\
+\cite{zanatta_23} & 2023 & Prim. & JISA (SBC) & M, L (B5G CNOT Overhead) & 3.0 & & & \checkmark & \checkmark \\
+\cite{wei_2025} & 2025 & Prim. & IEEE/ACM ICSA & M, T (Quality-to-Tool Map) & 3.0 & & & \checkmark & \checkmark \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -209,20 +209,20 @@ Table~\ref{tab:related_works} synthesizes the recurring limitations and open cha
 \label{tab:related_works}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{@{}L{2.3cm} Y Y@{}}
+\begin{tabularx}{\textwidth}{@{}L{2.65cm} Y Y@{}}
 \toprule
 \textbf{Study} & \textbf{Key Architectural Limitations / Gaps} & \textbf{Recommended Research Directions} \\
 \midrule
-Kosińska et al.~\cite{kosinska_2023} & Fragmented tooling; lack of formal maturity models; high DevOps cognitive load. & Formalize maturity models; expand eBPF visibility; integrate GreenOps/FinOps. \\
-Usman et al.~\cite{usman_2022} & Siloed pillars; correlation overhead across dynamic edge/container topologies. & Lightweight unified collectors and automated cross-pillar correlation. \\
-Faseeha et al.~\cite{faseeha_2025} & Sidecar resource tax; trade-offs between eBPF kernel visibility and app context. & Hybrid eBPF + OpenTelemetry pipelines with bounded overhead. \\
-Gomes et al.~\cite{gomes_2025} & Static threshold autoscaling; lack of standardized multimodal benchmarks. & Multimodal observability-driven predictive autoscaling. \\
-Deng et al.~\cite{deng_2024} & Telemetry overload hurting DevEx; decoupled security and energy metrics. & Developer-centric awareness tools; carbon-aware GreenOps loops. \\
-Han et al.~\cite{han_2024} & Manual RCA under pod ephemerality; inconsistent multimodal formulations. & Graph Attention Networks (GATs) over correlated $M, L, T$ topology graphs. \\
-Araujo et al.~\cite{araujo_24} & Absence of standardized ODLC reference implementations; fog/edge overhead. & End-to-end ODLC governance and resource-aware telemetry filtering. \\
-Hartikainen~\cite{hartikainen_2024} & OTLP/Prometheus integration friction; high setup complexity of LGTM stacks. & Standardized OTLP ingestion and adaptive sampling policies. \\
-Bruno et al.~\cite{zanatta_23} & Metric-centric anomaly detection overhead on constrained B5G nodes. & Lightweight open-source ML pipelines with quantified resource budgets. \\
-Wei et al.~\cite{wei_2025} & Disconnect between desired system qualities and open-source tool selection. & Empirically validated quality-to-practice governance frameworks. \\
+\cite{kosinska_2023} & Fragmented tooling; lack of formal maturity models; high DevOps cognitive load. & Formalize maturity models; expand eBPF visibility; integrate GreenOps/FinOps. \\
+\cite{usman_2022} & Siloed pillars; correlation overhead across dynamic edge/container topologies. & Lightweight unified collectors and automated cross-pillar correlation. \\
+\cite{faseeha_2025} & Sidecar resource tax; trade-offs between eBPF kernel visibility and app context. & Hybrid eBPF + OpenTelemetry pipelines with bounded overhead. \\
+\cite{gomes_2025} & Static threshold autoscaling; lack of standardized multimodal benchmarks. & Multimodal observability-driven predictive autoscaling. \\
+\cite{deng_2024} & Telemetry overload hurting DevEx; decoupled security and energy metrics. & Developer-centric awareness tools; carbon-aware GreenOps loops. \\
+\cite{han_2024} & Manual RCA under pod ephemerality; inconsistent multimodal formulations. & Graph Attention Networks (GATs) over correlated $M, L, T$ topology graphs. \\
+\cite{araujo_24} & Absence of standardized ODLC reference implementations; fog/edge overhead. & End-to-end ODLC governance and resource-aware telemetry filtering. \\
+\cite{hartikainen_2024} & OTLP/Prometheus integration friction; high setup complexity of LGTM stacks. & Standardized OTLP ingestion and adaptive sampling policies. \\
+\cite{zanatta_23} & Metric-centric anomaly detection overhead on constrained B5G nodes. & Lightweight open-source ML pipelines with quantified resource budgets. \\
+\cite{wei_2025} & Disconnect between desired system qualities and open-source tool selection. & Empirically validated quality-to-practice governance frameworks. \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -252,7 +252,7 @@ Table~\ref{tab:omm_architecture} specifies the five evolutionary levels of the O
 \toprule
 \textbf{Maturity Level} & \textbf{Instrumentation \& Sovereign Standards} & \textbf{Storage \& Cross-Pillar Correlation} & \textbf{Collaborative Awareness \& Operational Automation} & \textbf{Literature Grounding} \\
 \midrule
-\textbf{Level 1: Non-Existent} & Uninstrumented containers; ephemeral \texttt{stdout} only. & Local node buffers; telemetry lost upon pod eviction or crash. & Reactive debugging via ad-hoc CLI access after user-reported outages; no shared awareness. & Baseline~\cite{kosinska_2023, usman_2022} \\
+\textbf{Level 1: Non-Existent} & Uninstrumented containers; ephemeral \texttt{stdout} only. & Local node buffers; telemetry lost upon pod eviction or crash. & Reactive debugging via ad-hoc CLI access after user-reported outages; no shared awareness. & Baseline: \cite{kosinska_2023, usman_2022} \\
 \textbf{Level 2: Initial / Ad-Hoc} & Basic host/node resource metrics and unstandardized logs. & Siloed per-team datastores; disconnected metrics and unindexed logs. & Manual dashboard checks; \textbf{static threshold alerting} causing alert fatigue and slow cross-team handoffs. & \cite{zanatta_23, faseeha_2025, usman_2022} \\
 \textbf{Level 3: Managed} & Standardized open-protocol collectors (e.g., OTLP/OpenMetrics) across services. & Centralized multi-pillar storage (M, L, T, E) with retention policies, but uncorrelated schemas. & Unified single-pane dashboards; teams perform \textbf{manual query correlation} across pillars during incidents. & \cite{araujo_24, hartikainen_2024, kosinska_2023, wei_2025} \\
 \textbf{Level 4: Optimized} & Vendor-neutral context propagation (W3C Trace Context) plus low-overhead eBPF/adaptive sampling. & Automated cross-pillar linkage (e.g., trace-ID log injection, metric-to-trace exemplars). & Contextual cross-pillar drill-down; \textbf{SLO and error-budget alerting} supporting coordinated multi-team RCA. & \cite{faseeha_2025, gomes_2025, hartikainen_2024, kosinska_2023} \\
@@ -280,9 +280,9 @@ Mapping the three systemic gaps from RQ04 to our research goals, Figure~\ref{fig
     node distance=0.28cm and 0.65cm,
     font=\sffamily\scriptsize,
     box_base/.style={rectangle, rounded corners=3pt, draw=black!60, thick, align=left, inner sep=4.5pt},
-    gap_box/.style={box_base, fill=red!7, draw=red!55!black, text width=4.2cm, minimum height=1.4cm},
-    pillar_box/.style={box_base, fill=cyan!7, draw=cyan!55!black, text width=5.6cm, minimum height=1.4cm},
-    target_box/.style={box_base, fill=green!8, draw=green!50!black, text width=4.2cm, minimum height=1.4cm},
+    gap_box/.style={box_base, fill=red!7, draw=red!55!black, text width=4.2cm, minimum height=2.15cm},
+    pillar_box/.style={box_base, fill=cyan!7, draw=cyan!55!black, text width=5.6cm, minimum height=2.15cm},
+    target_box/.style={box_base, fill=green!8, draw=green!50!black, text width=4.2cm, minimum height=2.15cm},
     header_box/.style={font=\sffamily\bfseries\footnotesize, align=center, fill=gray!18, draw=gray!55, rounded corners=2pt, inner sep=3.5pt},
     arrow/.style={-{Stealth[length=2.4mm, width=1.9mm]}, thick, draw=black!70}
 ]
