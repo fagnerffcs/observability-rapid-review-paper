@@ -1,0 +1,375 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+\usepackage{xurl}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\sloppy
+
+\title{Open-Source Observability for Collaborative Cloud-Native Operations and Digital Sovereignty: A Rapid Review and Maturity Model}
+
+\author{Anonymous Author(s)}
+
+\address{Affiliation omitted for double-anonymous review\\
+\email{anonymous@example.org}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Distributed cloud-native applications orchestrated by Kubernetes require continuous coordination among autonomous development, platform, and Site Reliability Engineering (SRE) teams. Yet fragmented telemetry stacks and proprietary SaaS platforms hinder shared operational awareness and threaten digital sovereignty through vendor lock-in. This paper investigates how open-source observability architectures, governance models, and maturity progressions support collaborative operations in Kubernetes. We conducted a Rapid Review across four scientific databases (2018--2025), screening 312 records and synthesizing 10 peer-reviewed primary and secondary studies. Our synthesis identifies six core architectural components, a four-tier \textit{de facto} pipeline, and key licensing asymmetries between CNCF Apache-2.0 and vendor-backed AGPLv3 projects. Grounded in design-science guidelines, we derive a tool-agnostic five-level Observability Maturity Model (OMM), illustrate its application in a multi-team scenario, and outline a research roadmap.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Modern cloud-native applications (CNAs) are composed of dozens or hundreds of ephemeral, containerized microservices orchestrated by Kubernetes~\cite{gannon_2017, vancamp24}. Unlike monolithic software maintained by a single co-located team, cloud-native platforms are sociotechnical collaborative systems operated continuously by autonomous, cross-functional teams—spanning feature developers, platform engineers, and Site Reliability Engineers (SREs)—who share runtime dependencies and incident-response responsibilities~\cite{usman_2022, deng_2024}. Within Computer-Supported Cooperative Work (CSCW) and the 3C Collaboration Model (Communication, Coordination, and Cooperation)~\cite{fuks_2005}, effective joint action depends on \textit{workspace awareness}: a shared, up-to-date understanding of system state and peer activities~\cite{dourish_1992, mantau_2023}.
+
+In dynamic Kubernetes clusters, rapid pod autoscaling, container ephemerality, and multi-hop service call graphs erode operational awareness and render static threshold monitoring insufficient~\cite{sridharan_2018}. \textbf{Observability}—originating in control theory as the ability to infer internal system states from external outputs~\cite{kalman_1959, songtab_1984}—addresses this limitation by acquiring and correlating metrics, logs, distributed traces, and platform events into shared diagnostic evidence~\cite{kosinska_2023}. However, organizations face a dual governance and architectural problem. Relying on proprietary SaaS observability platforms compromises \textbf{digital sovereignty} through telemetry lock-in, opaque data residency, and escalating ingestion costs. Conversely, adopting open-source alternatives introduces severe \textbf{ecosystem fragmentation}: production teams assemble loosely coupled pipelines across heterogeneous governance and licensing regimes (e.g., vendor-neutral Cloud Native Computing Foundation projects under Apache-2.0 alongside vendor-steered projects under AGPLv3), imposing high cognitive load, interoperability friction, and unguided adoption paths~\cite{kosinska_2023, hartikainen_2024}.
+
+To address this problem in a fast-moving technological domain, we conducted a \textbf{Rapid Review (RR)}~\cite{cartaxo_2018}—chosen over a multi-year exhaustive systematic review to deliver timely, reproducible evidence for researchers and practitioners—examining four research questions covering architectural components, reference frameworks, open-source toolchains and ecosystem governance, and open research gaps. Because our evidence synthesis shows that engineering teams lack a capability-oriented instrument to govern observability evolution independently of vendor tooling, we systematically derive a tool-agnostic five-level \textbf{Observability Maturity Model (OMM)} grounded in maturity-model design principles~\cite{becker_2009, poppelbuss_2011}.
+
+The main contributions of this paper are fourfold: (1) a transparent mixed primary--secondary Rapid Review of open-source Kubernetes observability framed through collaborative awareness and digital sovereignty; (2) an explicit governance and licensing analysis of the open-source observability ecosystem (CNCF Apache-2.0 vs.\ vendor-backed AGPLv3/commercial licenses) detailing lock-in trade-offs; (3) the systematic derivation, tool-agnostic specification, and illustrative multi-team application of the five-level OMM; and (4) an evidence-grounded strategic research roadmap linking empirical gaps to future collaborative and sovereign observability architectures.
+
+\section{Background and Related Work}
+\label{sec:background}
+
+\subsection{Observability as Shared Awareness in Collaborative Cloud-Native Operations}
+In the 3C Collaboration Model~\cite{fuks_2005}, collaboration emerges from the interplay of \textit{communication} (exchanging information), \textit{coordination} (managing dependencies and handoffs), and \textit{cooperation} (jointly operating in a shared workspace), all mediated by \textit{awareness}~\cite{dourish_1992}. As Mantau and Benitti~\cite{mantau_2023} demonstrated in the context of collaborative systems assessment, evaluating awareness requires structured models that capture how participants perceive shared states and coordinate actions. In Kubernetes-orchestrated microservices, telemetry pillars act as the technical substrate of operational awareness: \textbf{Metrics} capture numeric time-series behavior (CPU, memory, latency percentiles)~\cite{ellingwood_2017}; \textbf{Logs} record discrete contextual execution events for forensic debugging~\cite{sre_2016}; \textbf{Distributed Traces} reconstruct causal request paths across team-owned service boundaries~\cite{otel_primer_2025}; and \textbf{Events} expose asynchronous control-plane and kernel transitions (pod evictions, OOM terminations, rollouts)~\cite{hartikainen_2024}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.4cm,
+    font=\sffamily\footnotesize,
+    outer/.style={rectangle, rounded corners=8pt, draw=blue!55!black, fill=blue!5, thick, minimum width=12.4cm, minimum height=3.3cm},
+    inner/.style={rectangle, rounded corners=6pt, draw=teal!60!black, fill=teal!12, thick, minimum width=5.3cm, minimum height=2.1cm, align=center},
+    pill/.style={rectangle, rounded corners=2pt, draw=blue!45!black, fill=white, inner sep=3.5pt, align=left, text width=5.6cm}
+]
+    \node[outer] (obs) {};
+    \node[anchor=north west, font=\sffamily\bfseries\small, text=blue!60!black] at ([xshift=0.35cm, yshift=-0.18cm]obs.north west) {Observability (Shared Awareness for Unknown Unknowns)};
+    \node[inner] (mon) at ([xshift=-3.1cm, yshift=-0.25cm]obs.center) {\textbf{Traditional Monitoring}\\(Subset: Known Knowns \&\\Known Unknowns)\\\scriptsize Static thresholds, siloed alerts};
+    \node[pill] (cap) at ([xshift=2.9cm, yshift=-0.25cm]obs.center) {\textbf{Cross-Team Diagnostic Properties:}\\$\bullet$ Multimodal correlation ($M, L, T, E$)\\$\bullet$ Causal trace propagation across teams\\$\bullet$ Open standards (OTLP) for sovereignty};
+    \draw[-{Stealth[scale=0.85]}, thick, draw=teal!65!black] (mon.east) -- (cap.west);
+\end{tikzpicture}%
+}
+\caption{Conceptual relationship between traditional monitoring and multimodal observability as a foundation for shared operational awareness.}
+\label{fig:obs-vs-mon}
+\end{figure}
+
+As illustrated in Figure~\ref{fig:obs-vs-mon}, monitoring is a subset of observability focused on predefined thresholds (\textit{known knowns}), whereas observability provides cross-cutting semantic context to investigate emergent failures (\textit{unknown unknowns})~\cite{sridharan_2018}. Telemetry is generated across four instrumentation layers: \textbf{Code/Application} (language SDKs such as OpenTelemetry), \textbf{Platform/Mesh} (sidecar proxies such as Envoy/Istio), \textbf{Host/Node} (DaemonSets such as Node Exporter and cAdvisor), and \textbf{Kernel (eBPF)} (non-intrusive kernel hooks capturing syscall and network flows without binary modification)~\cite{rise_2023, faseeha_2025}.
+
+\subsection{Related Surveys and Observability Maturity Models}
+Prior secondary studies examined cloud-native observability from complementary angles: Kosińska et al.~\cite{kosinska_2023} reviewed 56 studies (2018--2022) across DevOps lifecycles and explicitly identified formal maturity models as open future work; Usman et al.~\cite{usman_2022} surveyed edge and container microservice telemetry; Faseeha et al.~\cite{faseeha_2025} compared sidecar and eBPF deployment paradigms; Gomes et al.~\cite{gomes_2025} mapped 66 microservice observability studies focusing on autoscaling; and Deng et al.~\cite{deng_2024} surveyed cloud-native service lifecycles and developer experience. None of these reviews analyzed open-source ecosystem governance and licensing from a digital sovereignty perspective or derived a Kubernetes-contextualized, tool-agnostic maturity model.
+
+In maturity model engineering, de Bruin et al.~\cite{debruin_2005}, Becker et al.~\cite{becker_2009}, and Pöppelbuß and Röglinger~\cite{poppelbuss_2011} mandate transparent problem scoping, comparison with existing models, iterative construct derivation, mutually exclusive capability levels, and explicit evaluation plans~\cite{wendler_2012}. Existing observability maturity proposals—such as Valbusa~\cite{valbusa_2025}, Agarwal~\cite{agarwal_2022}, Nethala~\cite{nethala_2025}, Patel~\cite{patel_2025}, and Amgothu et al.~\cite{amgothu_2025}—offer broad enterprise or big-data guidelines (typically four stages from basic monitoring to AIOps) but do not address Kubernetes-specific operational realities (container ephemerality, eBPF kernel telemetry, OTLP interoperability) or separate organizational capability from vendor tool selection.
+
+\section{Methodology}
+\label{sec:methodology}
+
+We followed the Rapid Review (RR) protocol of Cartaxo et al.~\cite{cartaxo_2018}, grounded in evidence-based software engineering guidelines~\cite{kitchenham_2007, wohlin_2012} and reported via PRISMA~\cite{page2021prisma}. The protocol was registered in Parsifal~\cite{parsifal} prior to execution.
+
+\subsection{Research Questions and Search Strategy}
+To investigate how open-source observability infrastructures support collaborative operations and digital sovereignty in Kubernetes, we formulated four research questions:
+\begin{itemize}
+    \item \textbf{RQ01 (Architectural Components):} What are the essential architectural components of an observability platform supporting shared operational awareness in Kubernetes-based cloud-native applications?
+    \item \textbf{RQ02 (Reference Frameworks):} What reference architectures or conceptual frameworks for Kubernetes observability have been proposed in the literature?
+    \item \textbf{RQ03 (Open-Source Toolchain \& Governance):} Which open-source tools implement these components, and how do their interoperability, governance, and licensing models affect digital sovereignty and vendor lock-in?
+    \item \textbf{RQ04 (Research Gaps):} What open challenges and research directions persist for collaborative, low-overhead, and sovereign cloud-native observability?
+\end{itemize}
+
+\textbf{Search String and Per-Database Execution:} The primary search was executed in \textbf{October 2025} covering \textbf{January 2018 to October 2025} across four digital libraries using the canonical Boolean string:
+\begin{quote}
+\small\texttt{("cloud native" OR "cloud-native" OR "microservices") AND ("observability" OR "monitoring" OR "tracing" OR "logging" OR "metrics" OR "events") AND ("kubernetes" OR "k8s") AND ("open source" OR "open-source")}
+\end{quote}
+Because databases impose distinct query-syntax and field constraints, the string was adapted as follows: \textbf{IEEE Xplore} (\textit{Full Text \& Metadata}, English, Journals/Conferences, 2018--2025; yield: 114); \textbf{ACM Digital Library} (\textit{AllField} with grouped Boolean clauses, Research Articles, 2018--2025; yield: 88); \textbf{SpringerLink} (Computer Science discipline, English Articles/Chapters with mandatory phrase quoting for \texttt{"kubernetes"} and \texttt{"open source"} to avoid noisy general cloud hits; yield: 68); and \textbf{ScienceDirect} (Title/Abstract/Keywords due to the platform's strict eight-Boolean-operator limit per query, Computer Science, 2018--2025; yield: 42). The stricter field scope on ScienceDirect and mandatory phrase intersection on SpringerLink explain their lower raw yields compared to broad single-term monitoring searches.
+
+\subsection{Eligibility Criteria and Study Selection}
+\textbf{Inclusion Criteria:} (IC01) primary focus on software observability or multi-pillar telemetry architectures; (IC02) cloud-native or containerized microservice context; (IC03) explicit evaluation or architectural focus on Kubernetes; (IC04) analysis or proposal of open-source tools, frameworks, or architectures; (IC05) published between January 2018 and October 2025; (IC06) full text in English. \textbf{Exclusion Criteria:} (EC01) duplicates; (EC02) commercial vendor blogs, whitepapers, and promotional gray literature; (EC03) conventional single-metric hardware/network monitoring without multi-pillar observability; (EC04) tangential mention of observability or Kubernetes; (EC05) short papers, posters, or extended abstracts ($<4$ pages). \textbf{Policy on Academic Preprints and Theses:} Following Rapid Review guidelines for fast-moving open-source domains~\cite{cartaxo_2018}, formal academic preprints (e.g., book-chapter preprints) and institutional master's theses retrieved via citation-graph snowballing were eligible when presenting full technical methodologies satisfying IC01--IC04, distinguishing them from commercial material excluded under EC02.
+
+\begin{table}[htbp]
+\centering
+\caption{PRISMA Study Selection Funnel and Full-Text Inter-Reviewer Agreement ($N = 46$)}
+\label{tab:prisma_flow}
+\footnotesize
+\begin{tabular}{@{}p{0.62\textwidth}r@{\hspace{0.5cm}}p{0.24\textwidth}@{}}
+\toprule
+\textbf{Selection Phase / Decision Step} & \textbf{Count} & \textbf{Notes / Breakdown} \\
+\midrule
+1. Database Identification (IEEE 114, ACM 88, Springer 68, SciDir 42) & \textbf{312} & Jan 2018 -- Oct 2025 \\
+2. Duplicate Removal (EC01) $\rightarrow$ Unique Records Screened & \textbf{254} & 58 duplicates removed \\
+3. Title \& Abstract Screening $\rightarrow$ Retained for Full Text & \textbf{46} & 208 failed IC01--IC03 \\
+4. Full-Text Eligibility Assessment ($38$ excluded) & \textbf{8} & 14 EC02/05; 15 EC03; 9 EC04 \\
+5. Citation Graph Expansion (Connected Papers / Snowballing) & \textbf{+2} & \cite{araujo_24, hartikainen_2024} \\
+\textbf{6. Final Mixed Primary--Secondary Synthesis Corpus} & \textbf{10} & 5 primary, 5 secondary \\
+\midrule
+\multicolumn{3}{@{}l@{}}{\scriptsize \textit{Full-Text Paired Agreement ($N=46$):} Both Include $= 8$, Both Exclude $= 34$, Disagreements $= 4$ ($2+2$); $P_o = 42/46 = 91.3\%$, $P_e = 0.660$, \textbf{Cohen's $\kappa = 0.74$} (substantial~\cite{landis_1977}).} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As summarized in Table~\ref{tab:prisma_flow}, 208 of 254 unique records were excluded during title/abstract screening because they failed the strict four-way intersection of IC01--IC03 (e.g., addressing general Kubernetes scheduling, security, or single-metric VM monitoring rather than multi-pillar open-source observability). This narrow intersection also explains why our corpus ($N=10$) is smaller than Kosińska et al.'s 56-study survey~\cite{kosinska_2023}, which encompassed non-Kubernetes platforms, proprietary APM suites, and single-pillar monitoring studies. Two researchers independently cross-validated all 46 full-text candidates; the exact $2\times 2$ contingency table (8 mutual inclusions, 34 mutual exclusions, 4 disagreements resolved by consensus with a third senior researcher) yields $91.3\%$ raw agreement and \textbf{Cohen's $\kappa = 0.74$}, indicating substantial agreement~\cite{landis_1977}. Importantly, our final corpus is transparently characterized as a \textbf{mixed primary--secondary corpus}: five studies are secondary reviews/mappings~\cite{kosinska_2023, usman_2022, faseeha_2025, gomes_2025, deng_2024} and five are primary empirical, architectural, or practitioner-mapping works~\cite{han_2024, araujo_24, hartikainen_2024, zanatta_23, wei_2025}. All 10 studies scored $\ge 3.0/4.0$ (mean $3.65$) across four quality criteria (QA1: clear scope; QA2: reproducible design/protocol; QA3: Kubernetes/open-source technical depth; QA4: substantiated findings).
+
+\section{Findings and Synthesis}
+\label{sec:findings}
+
+Table~\ref{tab:rq_mapping} provides the aligned corpus mapping across study type, publication venue, telemetry scope, quality score, and addressed research questions (RQ1--RQ4).
+
+\begin{table}[htbp]
+\centering
+\caption{Included Studies, Study Type, Quality Assessment, and Aligned RQ Mapping ($N = 10$)}
+\label{tab:rq_mapping}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.3cm} c L{1.2cm} L{2.4cm} Y c c c c c@{}}
+\toprule
+\textbf{Study} & \textbf{Yr} & \textbf{Type} & \textbf{Venue} & \textbf{Telemetry / Scope} & \textbf{QA} & \textbf{RQ1} & \textbf{RQ2} & \textbf{RQ3} & \textbf{RQ4} \\
+\midrule
+Kosińska et al.~\cite{kosinska_2023} & 2023 & Sec. & IEEE Access & M, L, T (Full-stack SLR) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
+Usman et al.~\cite{usman_2022} & 2022 & Sec. & IEEE Access & M, L, T (Edge/Container) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
+Faseeha et al.~\cite{faseeha_2025} & 2025 & Sec. & IEEE Access & M, L, T, E (Mesh/eBPF) & 4.0 & \checkmark & \checkmark & \checkmark & \checkmark \\
+Gomes et al.~\cite{gomes_2025} & 2025 & Sec. & Computing (Spr.) & M, L, T (Autoscaling SMS) & 4.0 & \checkmark & & \checkmark & \checkmark \\
+Deng et al.~\cite{deng_2024} & 2024 & Sec. & Proc.\ of IEEE & M, T, E (Lifecycle/DevEx) & 3.5 & & \checkmark & & \checkmark \\
+Han et al.~\cite{han_2024} & 2024 & Prim. & IEEE TSC & M, L, T (RCA \& GAT) & 4.0 & \checkmark & \checkmark & & \checkmark \\
+Araujo et al.~\cite{araujo_24} & 2024 & Prim. & Book Ch.\ Prepr. & M, L, T (ODLC Lifecycle) & 3.5 & \checkmark & \checkmark & & \checkmark \\
+Hartikainen~\cite{hartikainen_2024} & 2024 & Prim. & M.Sc.\ Thesis & M, L, T, E (K8s LGTM/OTel) & 3.5 & \checkmark & & \checkmark & \checkmark \\
+Bruno et al.~\cite{zanatta_23} & 2023 & Prim. & JISA (SBC) & M, L (B5G CNOT Overhead) & 3.0 & & & \checkmark & \checkmark \\
+Wei et al.~\cite{wei_2025} & 2025 & Prim. & IEEE/ACM ICSA & M, T (Quality-to-Tool Map) & 3.0 & & & \checkmark & \checkmark \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Essential Architectural Components (RQ01)}
+Synthesizing the seven studies mapped to RQ01~\cite{kosinska_2023, usman_2022, faseeha_2025, gomes_2025, han_2024, araujo_24, hartikainen_2024}, an observability architecture supporting shared operational awareness in Kubernetes comprises \textbf{six essential technical components} aligned with the Observability Data Life Cycle (ODLC)~\cite{araujo_24}:
+\begin{enumerate}
+    \item \textbf{Application Instrumentation SDKs and Context Propagators:} Language-specific libraries injecting W3C Trace Context headers across HTTP/gRPC/messaging boundaries so spans emitted by services owned by different teams remain causally linked~\cite{kosinska_2023, hartikainen_2024}.
+    \item \textbf{Host, Kernel, and Sidecar Probes:} Node-level DaemonSets (cgroups/OS exporters), service-mesh proxies, and non-intrusive eBPF kernel probes capturing infrastructure and L4/L7 network telemetry without modifying application binaries~\cite{faseeha_2025}.
+    \item \textbf{Telemetry Collectors and Processing Pipelines:} Centralized or agent-based ingestion hubs performing protocol normalization (OTLP), metadata enrichment (Kubernetes pod/namespace labels), buffering, filtering, and head/tail sampling~\cite{araujo_24, hartikainen_2024}.
+    \item \textbf{Polyglot Specialized Datastores:} Decoupled storage backends optimized for distinct telemetry structures—time-series databases for numeric metrics, indexed/chunked stores for logs, and span stores for distributed traces~\cite{usman_2022, kosinska_2023}.
+    \item \textbf{Cross-Pillar Correlation and Diagnostic Engines:} Query federators, exemplar linkers, and graph-based root-cause analysis (RCA) modules bridging metrics, logs, traces, and Kubernetes events~\cite{han_2024, gomes_2025}.
+    \item \textbf{Shared Awareness Interfaces and Alerting Routers:} Unified dashboards, SLO error-budget monitors, and incident-routing channels that translate raw telemetry into collaborative workspace awareness across Dev, Ops, and SRE teams~\cite{deng_2024, hartikainen_2024, fuks_2005}.
+\end{enumerate}
+
+\subsection{Reference Architectures and Frameworks (RQ02)}
+A consistent finding across the corpus is the absence of a formally standardized, empirically validated reference architecture tailored specifically to Kubernetes~\cite{kosinska_2023, araujo_24}. While Araujo et al.~\cite{araujo_24} conceptualize the four-stage ODLC and Han et al.~\cite{han_2024} propose a multimodal graph-attention RCA pipeline, practitioners rely on a community-driven \textbf{four-tier \textit{de facto} architecture}: (i) an \textit{Agent/Probe Tier} (DaemonSets, sidecars, eBPF hooks); (ii) an \textit{Aggregation and Routing Tier} (centralized OTel Collectors or log forwarders); (iii) a \textit{Specialized Datastore Tier} (decoupled metric, log, and trace backends); and (iv) a \textit{Query and Shared Awareness Tier} (unified dashboards and alerting). Because these tiers are assembled independently across teams, schema drift and inconsistent label conventions frequently degrade cross-team coordination during incidents~\cite{usman_2022, deng_2024}.
+
+\subsection{Open-Source Toolchains, Interoperability, and Ecosystem Governance (RQ03)}
+Seven studies inform the open-source toolchain landscape~\cite{kosinska_2023, usman_2022, faseeha_2025, gomes_2025, hartikainen_2024, zanatta_23, wei_2025}. Crucially, from a \textbf{Software Ecosystem (SECO) and Digital Sovereignty} perspective, the Kubernetes observability stack is \textit{not} governed by a single neutral foundation. Table~\ref{tab:seco_governance} disaggregates the dominant open-source components by governance steward, license, open-standard alignment, and sovereignty implications.
+
+\begin{table}[htbp]
+\centering
+\caption{Governance, Licensing, and Digital Sovereignty Profile of Dominant Kubernetes Observability Tools (RQ03)}
+\label{tab:seco_governance}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.5cm} L{2.1cm} L{1.9cm} L{1.8cm} Y@{}}
+\toprule
+\textbf{Tool / Project} & \textbf{Telemetry Role} & \textbf{Governance Steward} & \textbf{License} & \textbf{Interoperability \& Digital Sovereignty Implications} \\
+\midrule
+OpenTelemetry (OTel) & SDKs, Collector, OTLP & CNCF (Incubating) & Apache-2.0 & Primary vendor-neutral contract; decouples instrumentation from backends~\cite{kosinska_2023, faseeha_2025}. \\
+Prometheus & Metrics scraping \& TSDB & CNCF (Graduated) & Apache-2.0 & De facto K8s metric store; v3.0 (Nov 2024) adds native OTLP ingestion \& UTF-8~\cite{prometheus_30_2024}. \\
+Jaeger / Fluentd & Tracing / Log routing & CNCF (Graduated) & Apache-2.0 & Neutral foundation governance; low licensing lock-in for public/regulated clouds~\cite{usman_2022}. \\
+Cilium \& Hubble & eBPF L4/L7 observability & CNCF (Graduated) & Apache-2.0 & Zero-code kernel telemetry; avoids language-SDK coupling~\cite{faseeha_2025}. \\
+Grafana, Loki, Tempo, Mimir & Visualization, Logs, Traces, Metrics & Grafana Labs (Vendor-led) & AGPLv3 & High cohesive UX (LGTM stack), but copyleft AGPLv3 and single-vendor roadmap introduce softer governance/ecosystem lock-in~\cite{hartikainen_2024}. \\
+Vector & Log/Metric routing & Datadog (Vendor-led) & MPL-2.0 & High-performance Rust pipeline, though stewardship aligns with a commercial SaaS vendor~\cite{wei_2025}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two critical insights emerge for digital sovereignty and interoperability:
+\begin{enumerate}
+    \item \textbf{Governance Asymmetry vs.\ Vendor Lock-In:} While CNCF-graduated projects (Prometheus, Jaeger, Fluentd, Cilium) and OpenTelemetry operate under vendor-neutral Apache-2.0 governance, the widely adopted LGTM presentation and storage stack (Grafana, Loki, Tempo, Mimir) is steered by a single commercial entity (Grafana Labs) under the reciprocal AGPLv3 license. Organizations pursuing digital sovereignty should therefore anchor their instrumentation boundary on \textbf{vendor-neutral OTLP/OpenMetrics contracts} so storage and visualization backends remain replaceable without re-instrumenting microservices~\cite{wei_2025, hartikainen_2024}.
+    \item \textbf{Evolving OTLP--Prometheus Interoperability:} Prior to late 2024, Hartikainen~\cite{hartikainen_2024} documented lossy metric translations between OTLP and Prometheus (character sanitization, histogram bucket mismatches). Notably, \textbf{Prometheus 3.0} (released November 2024, within our review window) introduced native OTLP ingestion and full UTF-8 metric/label support~\cite{prometheus_30_2024}, substantially mitigating syntactic friction. Nevertheless, semantic correlation across metrics, logs, and traces—as well as cardinality control and collector tuning—still imposes substantial operational and cognitive load on engineering teams~\cite{kosinska_2023, usman_2022}.
+\end{enumerate}
+
+\subsection{Research Gaps and Synthesis (RQ04)}
+Table~\ref{tab:related_works} synthesizes the recurring limitations and open challenges across all 10 studies. Three systemic gaps dominate: (1) \textbf{Architectural Fragmentation and Governance Silos}, where disparate schemas and licensing boundaries impede cross-team operational awareness~\cite{kosinska_2023, usman_2022, hartikainen_2024}; (2) \textbf{Collection Overhead and Resource Contention}, where full-fidelity telemetry agents and SDKs degrade application performance on resource-constrained nodes~\cite{zanatta_23, araujo_24, faseeha_2025}; and (3) \textbf{Telemetry Overload and Reactive Operations}, where raw signal volume overwhelms human operators during collaborative incident triage~\cite{han_2024, deng_2024, gomes_2025}.
+
+\begin{table}[htbp]
+\centering
+\caption{Synthesis of Key Limitations and Future Research Directions Across Included Studies (RQ04)}
+\label{tab:related_works}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}L{2.3cm} Y Y@{}}
+\toprule
+\textbf{Study} & \textbf{Key Architectural Limitations / Gaps} & \textbf{Recommended Research Directions} \\
+\midrule
+Kosińska et al.~\cite{kosinska_2023} & Fragmented tooling; lack of formal maturity models; high DevOps cognitive load. & Formalize maturity models; expand eBPF visibility; integrate GreenOps/FinOps. \\
+Usman et al.~\cite{usman_2022} & Siloed pillars; correlation overhead across dynamic edge/container topologies. & Lightweight unified collectors and automated cross-pillar correlation. \\
+Faseeha et al.~\cite{faseeha_2025} & Sidecar resource tax; trade-offs between eBPF kernel visibility and app context. & Hybrid eBPF + OpenTelemetry pipelines with bounded overhead. \\
+Gomes et al.~\cite{gomes_2025} & Static threshold autoscaling; lack of standardized multimodal benchmarks. & Multimodal observability-driven predictive autoscaling. \\
+Deng et al.~\cite{deng_2024} & Telemetry overload hurting DevEx; decoupled security and energy metrics. & Developer-centric awareness tools; carbon-aware GreenOps loops. \\
+Han et al.~\cite{han_2024} & Manual RCA under pod ephemerality; inconsistent multimodal formulations. & Graph Attention Networks (GATs) over correlated $M, L, T$ topology graphs. \\
+Araujo et al.~\cite{araujo_24} & Absence of standardized ODLC reference implementations; fog/edge overhead. & End-to-end ODLC governance and resource-aware telemetry filtering. \\
+Hartikainen~\cite{hartikainen_2024} & OTLP/Prometheus integration friction; high setup complexity of LGTM stacks. & Standardized OTLP ingestion and adaptive sampling policies. \\
+Bruno et al.~\cite{zanatta_23} & Metric-centric anomaly detection overhead on constrained B5G nodes. & Lightweight open-source ML pipelines with quantified resource budgets. \\
+Wei et al.~\cite{wei_2025} & Disconnect between desired system qualities and open-source tool selection. & Empirically validated quality-to-practice governance frameworks. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Observability Maturity Model (OMM) and Research Roadmap}
+\label{sec:omm}
+
+\subsection{Systematic Derivation Procedure}
+To address the absence of a capability-oriented, Kubernetes-contextualized maturity instrument identified in Section~\ref{sec:background} and RQ04, we derived the \textbf{Observability Maturity Model (OMM)} following the procedural guidelines of Becker et al.~\cite{becker_2009} and the design principles of Pöppelbuß and Röglinger~\cite{poppelbuss_2011}:
+\begin{enumerate}
+    \item \textbf{Problem Scoping and Comparison:} Scoped to Kubernetes cloud-native teams requiring collaborative awareness and vendor-neutral governance; contrasted against prior four-stage enterprise models~\cite{agarwal_2022, valbusa_2025, nethala_2025} to ensure Kubernetes-specific constructs (ephemerality, kernel probes, OTLP contracts) are captured.
+    \item \textbf{Thematic Construct Extraction:} Coded the 10 corpus studies along four orthogonal capability dimensions—(D1) Instrumentation \& Sovereign Standards, (D2) Storage \& Cross-Pillar Correlation, (D3) Collaborative Awareness \& Diagnostic Workflow, and (D4) Automation \& Sustainability.
+    \item \textbf{Level Discretization and Tool Decoupling:} Partitioned capability progressions into five mutually exclusive stages (Levels 1--5), explicitly \textbf{decoupling organizational capability from specific software tools}. For example, deploying OpenTelemetry without cross-pillar context propagation remains at Level~3, whereas linking Prometheus exemplars to distributed traces achieves Level~4 regardless of vendor stack.
+    \item \textbf{Evaluation and Validation Strategy:} As a conceptual design-science artifact derived from a Rapid Review, the OMM is demonstrated here through an illustrative multi-team application scenario (Section~\ref{sec:omm_application}) and designed for subsequent empirical validation via controlled fault-injection benchmarks and practitioner focus groups in future work.
+\end{enumerate}
+
+\subsection{The Five-Level Observability Maturity Model}
+Table~\ref{tab:omm_architecture} specifies the five evolutionary levels of the OMM without overlapping criteria: static threshold alerting is strictly anchored at Level~2, centralized multi-pillar ingestion with manual cross-source querying at Level~3, automated semantic correlation and SLO/error-budget governance at Level~4, and predictive/autonomic closed-loop control at Level~5.
+
+\begin{table}[htbp]
+\centering
+\caption{Tool-Agnostic Observability Maturity Model (OMM) for Collaborative Cloud-Native Operations}
+\label{tab:omm_architecture}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}L{1.8cm} L{2.8cm} Y Y L{1.7cm}@{}}
+\toprule
+\textbf{Maturity Level} & \textbf{Instrumentation \& Sovereign Standards} & \textbf{Storage \& Cross-Pillar Correlation} & \textbf{Collaborative Awareness \& Operational Automation} & \textbf{Literature Grounding} \\
+\midrule
+\textbf{Level 1: Non-Existent} & Uninstrumented containers; ephemeral \texttt{stdout} only. & Local node buffers; telemetry lost upon pod eviction or crash. & Reactive debugging via ad-hoc CLI access after user-reported outages; no shared awareness. & Baseline~\cite{kosinska_2023, usman_2022} \\
+\textbf{Level 2: Initial / Ad-Hoc} & Basic host/node resource metrics and unstandardized logs. & Siloed per-team datastores; disconnected metrics and unindexed logs. & Manual dashboard checks; \textbf{static threshold alerting} causing alert fatigue and slow cross-team handoffs. & \cite{zanatta_23, faseeha_2025, usman_2022} \\
+\textbf{Level 3: Managed} & Standardized open-protocol collectors (e.g., OTLP/OpenMetrics) across services. & Centralized multi-pillar storage (M, L, T, E) with retention policies, but uncorrelated schemas. & Unified single-pane dashboards; teams perform \textbf{manual query correlation} across pillars during incidents. & \cite{araujo_24, hartikainen_2024, kosinska_2023, wei_2025} \\
+\textbf{Level 4: Optimized} & Vendor-neutral context propagation (W3C Trace Context) plus low-overhead eBPF/adaptive sampling. & Automated cross-pillar linkage (e.g., trace-ID log injection, metric-to-trace exemplars). & Contextual cross-pillar drill-down; \textbf{SLO and error-budget alerting} supporting coordinated multi-team RCA. & \cite{faseeha_2025, gomes_2025, hartikainen_2024, kosinska_2023} \\
+\textbf{Level 5: Predictive / Autonomic} & Full multimodal tuple $O = \{M, L, T, E\}$ governed by open semantic conventions. & Topology-aware observability graph / unified data fabric across clusters. & AIOps-assisted RCA (e.g., GATs~\cite{han_2024}); proactive autoscaling, self-healing, and GreenOps/SecOps loops. & \cite{deng_2024, gomes_2025, han_2024, kosinska_2023} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Illustrative Application Scenario: Multi-Team Public Digital Platform}
+\label{sec:omm_application}
+To illustrate how the OMM operates across application domains (e.g., digital government, e-commerce, or healthcare platforms), consider a public-sector digital services agency operating 40 Kubernetes microservices maintained by four autonomous teams (Identity, Payments, Citizen Portal, and Platform/SRE) under strict national data-sovereignty mandates prohibiting external SaaS telemetry export.
+\begin{itemize}
+    \item \textbf{Baseline Diagnosis (Level 2 $\rightarrow$ Level 3):} Initially, each team runs isolated dashboards with static CPU/error thresholds (Level~2). When a silent gRPC latency spike degrades the Payments service, the Citizen Portal team receives cascading timeout alerts without visibility into downstream causes, triggering ad-hoc chat escalations. By adopting a vendor-neutral OTel Collector tier and centralized CNCF/open-source stores under shared namespace conventions, the agency reaches \textbf{Level~3}, establishing a sovereign, self-hosted telemetry baseline.
+    \item \textbf{Advancing Collaborative Awareness (Level 3 $\rightarrow$ Level 4):} At Level~3, SREs still manually pivot between metric spikes, log queries, and trace IDs across team boundaries. Using the OMM progression criteria, the platform team enforces W3C Trace Context propagation, metric-to-trace exemplars, and SLO error-budget alerts tied to service ownership. During subsequent incidents, any team drills directly from a latency SLO breach to the exact downstream trace span and correlated log record—operationalizing shared workspace awareness~\cite{dourish_1992, fuks_2005} without proprietary lock-in.
+\end{itemize}
+Because the OMM relies on capability criteria rather than domain-specific software, the same diagnostic progression applies to regulated finance, telecommunications, or multi-institution research clouds.
+
+\subsection{Strategic Research Roadmap}
+Mapping the three systemic gaps from RQ04 to our research goals, Figure~\ref{fig:research-roadmap} structures a forward-looking research roadmap around three pillars: (1) \textbf{Sovereign Semantic Interoperability and Low-Overhead Instrumentation}, aligning eBPF kernel telemetry with OTLP/OpenMetrics governance to achieve bounded, vendor-neutral visibility; (2) \textbf{AIOps for Collaborative Multimodal Correlation}, leveraging topology-aware graph learning~\cite{han_2024} over $O = \{M, L, T, E\}$ to reduce operator cognitive load and accelerate cross-team root-cause isolation; and (3) \textbf{Autonomic and Sustainable Observability}, advancing toward OMM Level~5 by closing Kubernetes control loops with predictive SLOs, runtime eBPF security, and carbon-aware GreenOps~\cite{deng_2024, kosinska_2023}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.28cm and 0.65cm,
+    font=\sffamily\scriptsize,
+    box_base/.style={rectangle, rounded corners=3pt, draw=black!60, thick, align=left, inner sep=4.5pt},
+    gap_box/.style={box_base, fill=red!7, draw=red!55!black, text width=4.2cm, minimum height=1.4cm},
+    pillar_box/.style={box_base, fill=cyan!7, draw=cyan!55!black, text width=5.6cm, minimum height=1.4cm},
+    target_box/.style={box_base, fill=green!8, draw=green!50!black, text width=4.2cm, minimum height=1.4cm},
+    header_box/.style={font=\sffamily\bfseries\footnotesize, align=center, fill=gray!18, draw=gray!55, rounded corners=2pt, inner sep=3.5pt},
+    arrow/.style={-{Stealth[length=2.4mm, width=1.9mm]}, thick, draw=black!70}
+]
+    \node[header_box, minimum width=4.3cm] (h1) at (0, 0) {Empirical Gaps (RQ04)};
+    \node[header_box, minimum width=5.7cm] (h2) at (5.65, 0) {Strategic Research Pillars};
+    \node[header_box, minimum width=4.3cm] (h3) at (11.3, 0) {Target Architectural Outcomes};
+
+    \node[gap_box, below=0.22cm of h1] (g1) {
+        \textbf{G1. Fragmentation \& Overhead}\\
+        $\bullet$ Governance/license lock-in~\cite{hartikainen_2024}\\
+        $\bullet$ Agent/SDK resource cost~\cite{araujo_24, zanatta_23}
+    };
+    \node[pillar_box, below=0.22cm of h2] (p1) {
+        \textbf{Pillar 1: Sovereign Interoperability \& eBPF}\\
+        $\bullet$ Vendor-neutral OTLP/OpenMetrics contracts\\
+        $\bullet$ Hybrid kernel-to-app eBPF telemetry pipelines
+    };
+    \node[target_box, below=0.22cm of h3] (t1) {
+        \textbf{Sovereign Telemetry Fabric}\\
+        $\bullet$ Bounded collection overhead\\
+        $\bullet$ Replaceable open-source backends
+    };
+
+    \node[gap_box, below=0.25cm of g1] (g2) {
+        \textbf{G2. Multimodal Awareness Silos}\\
+        $\bullet$ High cardinality \& overload~\cite{deng_2024, han_2024}\\
+        $\bullet$ Manual cross-team RCA~\cite{gomes_2025, usman_2022}
+    };
+    \node[pillar_box, below=0.25cm of p1] (p2) {
+        \textbf{Pillar 2: AIOps Multimodal Correlation}\\
+        $\bullet$ Graph learning over $O = \{M, L, T, E\}$~\cite{han_2024}\\
+        $\bullet$ Topology-aware RCA under pod ephemerality
+    };
+    \node[target_box, below=0.25cm of t1] (t2) {
+        \textbf{Shared Diagnostic Awareness}\\
+        $\bullet$ Reduced MTTR \& cognitive load\\
+        $\bullet$ Adaptive context-aware sampling
+    };
+
+    \node[gap_box, below=0.25cm of g2] (g3) {
+        \textbf{G3. Reactive Control \& Blind Spots}\\
+        $\bullet$ Decoupled security/energy signals~\cite{deng_2024}\\
+        $\bullet$ Static threshold scaling~\cite{gomes_2025, kosinska_2023}
+    };
+    \node[pillar_box, below=0.25cm of p2] (p3) {
+        \textbf{Pillar 3: Autonomic \& Sustainable Ops}\\
+        $\bullet$ Predictive SLO-driven K8s control loops\\
+        $\bullet$ Unified eBPF SecOps \& carbon-aware GreenOps
+    };
+    \node[target_box, below=0.25cm of t2] (t3) {
+        \textbf{OMM Level 5 Platform}\\
+        $\bullet$ Proactive self-healing clusters\\
+        $\bullet$ Energy-proportional telemetry
+    };
+
+    \draw[arrow] (g1.east) -- (p1.west);
+    \draw[arrow] (p1.east) -- (t1.west);
+    \draw[arrow] (g2.east) -- (p2.west);
+    \draw[arrow] (p2.east) -- (t2.west);
+    \draw[arrow] (g3.east) -- (p3.west);
+    \draw[arrow] (p3.east) -- (t3.west);
+\end{tikzpicture}%
+}
+\caption{Strategic research roadmap mapping empirical gaps (RQ04) to research pillars and evidence-grounded architectural outcomes.}
+\label{fig:research-roadmap}
+\end{figure}
+
+\section{Threats to Validity}
+\label{sec:validity}
+
+Following Wohlin et al.~\cite{wohlin_2012} and Cartaxo et al.~\cite{cartaxo_2018}, we classify four validity threats and our mitigation measures:
+\begin{itemize}
+    \item \textbf{Construct Validity:} Search-string synonyms may miss adjacent terminology, and database-specific constraints (e.g., ScienceDirect's Boolean operator limit) narrow raw retrieval. We mitigated this by combining multi-pillar synonyms, documenting exact per-database scopes, and performing citation-graph snowballing. Additionally, because rapid open-source evolution outpaces peer-reviewed publication (as seen with Prometheus 3.0~\cite{prometheus_30_2024}), future multivocal updates should systematically incorporate release notes and CNCF technical specifications.
+    \item \textbf{Internal Validity:} Single-researcher title/abstract screening is an inherent Rapid Review trade-off~\cite{cartaxo_2018}. We mitigated selection bias through explicit IC/EC criteria and paired full-text cross-validation ($91.3\%$ agreement, $\kappa = 0.74$) with third-author conflict resolution.
+    \item \textbf{Conclusion Validity:} Because 5 of the 10 included studies are secondary reviews, synthesizing across mixed primary--secondary sources carries a risk of primary-study overlap (double-counting). We mitigated this by explicitly separating primary and secondary studies in Table~\ref{tab:rq_mapping}, avoiding vote-counting claims, and grounding technical assertions in primary empirical evidence where available. Moreover, the OMM is presented as a conceptually derived model requiring future empirical validation with practitioners and controlled benchmarks.
+    \item \textbf{External Validity:} Focusing on four academic databases (2018--October 2025) excludes proprietary enterprise platforms and post-2025 tooling releases; nonetheless, our governance analysis and tool-agnostic OMM capabilities are designed to generalize across open-source cloud-native ecosystems.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presented a Rapid Review of open-source observability architectures in Kubernetes framed through collaborative operational awareness and digital sovereignty. Synthesizing 10 mixed primary--secondary studies from 312 candidate records, we identified six essential architectural components, a four-tier \textit{de facto} pipeline, and critical governance asymmetries between vendor-neutral CNCF Apache-2.0 projects and vendor-steered AGPLv3/commercial tools. To guide engineering organizations beyond fragmented, reactive monitoring without sacrificing digital sovereignty, we systematically derived a tool-agnostic five-level Observability Maturity Model (OMM), illustrated its multi-team application, and outlined a research roadmap targeting sovereign semantic interoperability, multimodal AIOps correlation, and sustainable autonomic operations. Future work will empirically validate the OMM through controlled fault-injection experiments and practitioner assessments across collaborative cloud-native teams.
+
+\section*{Declarations, Open Science, and Use of Generative AI}
+\textbf{Use of Generative AI:} Generative AI tools (Google Gemini and Grammarly) were used strictly for English grammatical polishing, academic tone refinement, and LaTeX formatting under direct author supervision. No generative AI tools were used for bibliographic screening, eligibility decisions, data extraction, or scientific synthesis; the authors assume full responsibility for all content. \\
+\textbf{Open Science and Artifact Availability:} In alignment with Open Science and double-anonymous review policies, the review protocol, per-database search logs, screening decisions, and extraction matrix are archived in an anonymized repository (Zenodo/4open.science link verified and made accessible to reviewers upon submission).
+
+\bibliographystyle{sbc}
+\bibliography{references}
+
+\end{document}
