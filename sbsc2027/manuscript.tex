@@ -55,19 +55,20 @@ In the 3C Collaboration Model~\cite{fuks_2005}, collaboration emerges from the i
 
 \begin{figure}[htbp]
 \centering
-\resizebox{0.92\textwidth}{!}{%
+\resizebox{0.96\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.4cm,
     font=\sffamily\footnotesize,
-    outer/.style={rectangle, rounded corners=8pt, draw=blue!55!black, fill=blue!5, thick, minimum width=12.4cm, minimum height=3.3cm},
-    inner/.style={rectangle, rounded corners=6pt, draw=teal!60!black, fill=teal!12, thick, minimum width=5.3cm, minimum height=2.1cm, align=center},
-    pill/.style={rectangle, rounded corners=2pt, draw=blue!45!black, fill=white, inner sep=3.5pt, align=left, text width=5.6cm}
+    inner/.style={rectangle, rounded corners=6pt, draw=teal!60!black, fill=teal!12, thick, minimum width=5.2cm, minimum height=2.2cm, inner sep=6pt, align=center},
+    pill/.style={rectangle, rounded corners=4pt, draw=blue!45!black, fill=white, thick, text width=6.1cm, minimum height=2.2cm, inner sep=6pt, align=left},
+    outer/.style={rectangle, rounded corners=8pt, draw=blue!55!black, fill=blue!5, thick, inner sep=10pt}
 ]
-    \node[outer] (obs) {};
-    \node[anchor=north west, font=\sffamily\bfseries\small, text=blue!60!black] at ([xshift=0.35cm, yshift=-0.18cm]obs.north west) {Observability (Shared Awareness for Unknown Unknowns)};
-    \node[inner] (mon) at ([xshift=-3.1cm, yshift=-0.25cm]obs.center) {\textbf{Traditional Monitoring}\\(Subset: Known Knowns \&\\Known Unknowns)\\\scriptsize Static thresholds, siloed alerts};
-    \node[pill] (cap) at ([xshift=2.9cm, yshift=-0.25cm]obs.center) {\textbf{Cross-Team Diagnostic Properties:}\\$\bullet$ Multimodal correlation ($M, L, T, E$)\\$\bullet$ Causal trace propagation across teams\\$\bullet$ Open standards (OTLP) for sovereignty};
+    \node[inner] (mon) {\textbf{Traditional Monitoring}\\[2pt](Subset: Known Knowns \&\\Known Unknowns)\\[3pt]\scriptsize Static thresholds, siloed alerts};
+    \node[pill, right=0.9cm of mon] (cap) {\textbf{Cross-Team Diagnostic Properties:}\\[2pt]$\bullet$ Multimodal correlation ($M, L, T, E$)\\$\bullet$ Causal trace propagation across teams\\$\bullet$ Open standards (OTLP) for sovereignty};
+    \node[font=\sffamily\bfseries\small, text=blue!60!black, above=0.35cm of $(mon.north)!0.5!(cap.north)$] (title) {Observability (Shared Awareness for Unknown Unknowns)};
     \draw[-{Stealth[scale=0.85]}, thick, draw=teal!65!black] (mon.east) -- (cap.west);
+    \begin{pgfonlayer}{background}
+        \node[outer, fit=(title)(mon)(cap)] (obs) {};
+    \end{pgfonlayer}
 \end{tikzpicture}%
 }
 \caption{Conceptual relationship between traditional monitoring and multimodal observability as a foundation for shared operational awareness.}
@@ -247,7 +248,7 @@ Table~\ref{tab:omm_architecture} specifies the five evolutionary levels of the O
 \label{tab:omm_architecture}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{@{}L{1.8cm} L{2.8cm} Y Y L{1.7cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L{1.55cm} L{2.45cm} Y Y L{2.55cm}@{}}
 \toprule
 \textbf{Maturity Level} & \textbf{Instrumentation \& Sovereign Standards} & \textbf{Storage \& Cross-Pillar Correlation} & \textbf{Collaborative Awareness \& Operational Automation} & \textbf{Literature Grounding} \\
 \midrule
