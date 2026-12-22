@@ -56,9 +56,9 @@ January 2018 – October 2025
 *Note on Preprints and Academic Theses:* In alignment with evidence-based Software Engineering standards for Rapid Reviews (Cartaxo et al., 2018), peer-reviewed preprints and institutional master's/doctoral theses recovered through citation network expansion (Connected Papers / snowballing) were considered eligible when presenting rigorous, complete empirical or architectural models fulfilling IC01–IC04, strictly distinguishing them from commercial opinion material discarded under EC02.
 
 ## 5. Screening and Conflict Resolution Protocol
-1. **Title and Abstract Screening:** Conducted by the primary researcher against IC/EC criteria.
-2. **Full-Text Review:** Independent evaluation of candidate papers by the primary researcher, with cross-validation and dual-check by a secondary author.
-3. **Conflict Resolution:** Cases of ambiguity were discussed in joint consensus meetings with the senior supervising researcher to reach unanimous decisions (initial agreement of 91.3%, Cohen's $\kappa = 0.81$).
+1. **Title and Abstract Screening:** Conducted by the primary researcher against explicit IC/EC criteria—an inherent Rapid Review trade-off (Cartaxo et al., 2018), mitigated by rigid eligibility rules and full paired cross-validation at the full-text stage.
+2. **Full-Text Review:** Independent paired cross-validation of all 46 candidate papers by two researchers.
+3. **Conflict Resolution:** Exact $2\times 2$ contingency table for full-text screening ($N = 46$): Both Include $= 8$, Both Exclude $= 34$, Disagreements $= 4$ ($2+2$); $P_o = 42/46 = 91.3\%$, $P_e = 0.660$, **Cohen's $\kappa = 0.74$** (substantial agreement, Landis & Koch, 1977). All disagreements were resolved in joint consensus meetings with the senior supervising researcher to reach unanimous decisions.
 
 ## 6. Quality Assessment (QA) Instrument
 Primary studies assessed for eligibility were evaluated against four quality criteria scored as Yes (1.0), Partially (0.5), or No (0.0):
@@ -70,7 +70,7 @@ Primary studies assessed for eligibility were evaluated against four quality cri
 Quality threshold for synthesis inclusion: Total QA $\ge 3.0 / 4.0$.
 
 ## 7. Data Extraction Fields
-For each included primary study, the following fields were systematically extracted:
+For each included study (mixed primary–secondary corpus: 5 primary, 5 secondary), the following fields were systematically extracted:
 - Study Identification (Title, Authors, Year, Venue, Database)
 - Quality Assessment Scores (QA1, QA2, QA3, QA4, QA_Total)
 - Addressed Research Questions (RQ01, RQ02, RQ03, RQ04)
@@ -79,3 +79,5 @@ For each included primary study, the following fields were systematically extrac
 - Architectural Patterns and Lifecycle Phases
 - Research Gaps, Overhead Constraints, and Limitations
 - Proposed Future Directions and Roadmap Pillars
+
+*Note on Maturity Model Validation:* The proposed Observability Maturity Model (OMM) is derived as a conceptual design-science artifact grounded in the synthesis corpus and demonstrated through an illustrative scenario; empirical validation via controlled fault-injection benchmarks and practitioner focus groups is explicitly designated as future work.
